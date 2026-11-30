@@ -833,7 +833,7 @@
       box.onmouseleave = () => paint(0, "hov");
     }
     function bubble(text) { const b = $("#avBubble"); b.hidden = !text; b.textContent = text || ""; }
-    function add(html, cls) { const d = document.createElement("div"); d.className = "av-msg " + cls; d.innerHTML = html; $("#avLog").append(d); d.scrollIntoView({ block: "end" }); return d; }
+    function add(html, cls) { const d = document.createElement("div"); d.className = "av-msg " + cls; d.innerHTML = html; const L = $("#avLog"); L.append(d); requestAnimationFrame(() => { L.scrollTop = L.scrollHeight; }); return d; }
     function touch() { last = Date.now(); bubble(""); }
 
     $("#avVoice").onclick = () => {
@@ -871,7 +871,7 @@
         if (r.sources?.length) h += `<div class="src">근거: ${r.sources.map((s) => r.prepared_label ? esc(s.locator) : `${s.week}주 ${esc(s.locator)}`).join(" · ")}</div>`;
         if (r.rid && window.PHILO_API_BASE) // 만족도: 별 5개 중 원하는 곳을 누르면 바로 저장(다시 누르면 고침)
           h += `<div class="rate" data-rid="${esc(r.rid)}"><span class="rate-l">이 답변은 어땠나요?</span>${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-s="${i}" aria-label="별 ${i}개">★</button>`).join("")}<span class="rate-msg"></span></div>`;
-        wait.innerHTML = h;
+        wait.innerHTML = h; { const L = $("#avLog"); requestAnimationFrame(() => { L.scrollTop = Math.max(0, wait.offsetTop - L.offsetTop - 8); }); }
         wireRating(wait.querySelector(".rate"));
         wait.querySelectorAll(".av-slides [data-img]").forEach((f) => { f.onclick = () => window.lightbox && window.lightbox(f.dataset.img); });
         if (window.refreshCounts) window.refreshCounts();
