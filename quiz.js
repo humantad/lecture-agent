@@ -188,6 +188,7 @@
       "  background:var(--accent,#3d5a80);color:#fff}",
       ".qz .meta{font-size:12.5px;color:var(--muted,#646b73);margin-left:auto}",
       ".qz .sec{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}",
+      ".qzimg{display:block;max-width:100%;max-height:42vh;margin:10px auto 0;border-radius:10px;object-fit:contain}",
       ".qzbar{height:8px;border-radius:4px;background:var(--line,#e3e0da);overflow:hidden;margin-top:8px}",
       ".qzbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd93d,#ff8a3d,#e4382c);transition:width .3s linear}",
       ".qzq{margin-top:10px;font-size:17px;font-weight:600;line-height:1.5}",
@@ -418,9 +419,16 @@
     if (s.phase === "ask") {
       var t = s.q.t || "choice";
       body += '<div class="qzbar"><i style="width:' + (100 * s.left / s.secs).toFixed(1) + '%"></i></div>' +
+        (s.q.img ? '<img class="qzimg" alt="" src="' + esc(s.q.img) + '">' : '') +
         '<div class="qzq">' + esc(s.q.q) +
         (t === "initial" && s.q.hint ? ' <span class="qzhint">' + esc(s.q.hint) + '</span>' : '') + '</div>';
-      if (t === "short" || t === "initial") {
+      if (t === "rate") {
+        body += picked >= 0
+          ? '<div class="qzmsg">보낸 점수 \u00b7 <b>' + esc(myText) + '점</b> \u00b7 시간 안에는 다시 보낼 수 있습니다.</div>' +
+            '<div class="qzjoin"><input id="qzTxt" type="number" inputmode="numeric" min="0" max="100" autocomplete="off" placeholder="0~100"><button id="qzSend">고쳐 보내기</button></div>'
+          : '<div class="qzjoin"><input id="qzTxt" type="number" inputmode="numeric" min="0" max="100" autocomplete="off" placeholder="0~100 숫자">' +
+            '<button id="qzSend">보내기</button></div>';
+      } else if (t === "short" || t === "initial") {
         body += picked >= 0
           ? '<div class="qzmsg">보낸 답 \u00b7 <b>' + esc(myText) + '</b></div>'
           : '<div class="qzjoin"><input id="qzTxt" maxlength="40" autocomplete="off" placeholder="\uc815\ub2f5\uc744 \uc801\uc5b4 \uc8fc\uc2ed\uc2dc\uc624">' +
@@ -446,7 +454,11 @@
     } else {
       // 정답이 공개된 뒤 — 학생에게는 본인이 맞았는지만 보인다.
       // 정답·보기별 분포·순위는 교수 화면에만 나간다.
-      if (s.phase === "done") { body += endScreen(s); }
+      if (s.rateOnly) {                        // 평가형 판 — 맞고 틀림·순위 없이 보낸 점수만
+        body += '<div class="qzres none"><div class="face">\u00b7</div><div class="word">' +
+          (s.phase === "done" ? '평가해 주셔서 고맙습니다' : (s.my ? '보낸 점수 ' + esc(s.my.pick) + '점' : '점수를 내지 않으셨습니다')) +
+          '</div></div>' + (s.phase === "done" ? '' : '<div class="qzmsg">다음 작품을 기다려 주십시오.</div>');
+      } else if (s.phase === "done") { body += endScreen(s); }
       else {
       var okk = s.my ? s.my.ok : null;
       body += '<div class="qzres ' + (okk === null ? "none" : (okk ? "ok" : "bad")) + '">' +
